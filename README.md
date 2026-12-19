@@ -11,7 +11,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Zero Dependency](https://img.shields.io/badge/zero--dependency-stdlib_only-success.svg)](#快速开始)
 
-简体中文 | [English](README_EN.md) | [日本語](README_JA.md) | [Español](README_ES.md) | [Português](README_PT.md) | [Русский](README_RU.md)
+简体中文 · [繁體中文](README_ZH_TW.md) · [English](README_EN.md) · [日本語](README_JA.md) · [Русский](README_RU.md) · [Español](README_ES.md) · [Português](README_PT.md)
 
 [CI 工作流](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/ci.yml) | [CodeQL](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/codeql.yml) | [Issue 模板](https://github.com/Boulea7/ccswitch-terminal/issues/new/choose) | [变更日志](CHANGELOG.md) | [发布流程](RELEASING.md) | [贡献指南](CONTRIBUTING.md) | [安全说明](SECURITY.md) | [支持](SUPPORT.md)
 
@@ -58,7 +58,7 @@ https://github.com/Boulea7/ccswitch-terminal
 步骤：
 1. 克隆到 ~/ccsw
 2. 运行 bash ~/ccsw/bootstrap.sh
-3. 重新加载 shell：source ~/.zshrc
+3. 重新加载 shell：source ~/.zshrc (Bash: source ~/.bashrc)
 4. 用 python3 ~/ccsw/ccsw.py -h 验证安装
 
 然后帮我添加一个 provider，要求使用环境变量引用密钥：
@@ -70,7 +70,7 @@ https://github.com/Boulea7/ccswitch-terminal
 - Codex token 环境变量：OR_CODEX_TOKEN
 - Gemini key 环境变量：OR_GEMINI_KEY
 
-把真实密钥写入 ~/ccsw/.env.local。
+我会自行在 ~/ccsw/.env.local 填写密钥。不要读取或输出文件内容。
 在 ccswitch 配置里只保存 $ENV_VAR 引用。
 
 完成后继续执行：
@@ -109,7 +109,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 - `bootstrap.sh` 完成后，`ccsw <provider>` 默认等价于 `ccsw claude <provider>`。
 - `cxsw`、`gcsw`、`opsw`、`clawsw` 都是带内置 `eval` 的快捷封装。
-- `gcsw op` 这类命令只影响当前 shell session。
+- `gcsw op` 会更新 Gemini 设置和 `active.env`。只有导出的变量限于当前 shell 及其子进程。
 - 如果使用 `fish`、PowerShell 或 nushell，优先调用 `python3 ccsw.py ...`，再把导出的环境变量按对应 shell 语法处理。
 
 </details>
@@ -118,7 +118,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 1. 把真实密钥写进 `~/ccsw/.env.local`。
 
-```bash
+```dotenv
 OR_CLAUDE_TOKEN=<your-claude-token>
 OR_CODEX_TOKEN=<your-codex-token>
 OR_GEMINI_KEY=<your-gemini-key>
@@ -135,16 +135,15 @@ ccsw add openrouter \
   --gemini-key '$OR_GEMINI_KEY'
 ```
 
-3. 创建 alias 并切换。
+3. 创建别名并切换 Codex。
 
 ```bash
 ccsw alias op openrouter
-ccsw op
 cxsw op
-gcsw op
-ccsw all op
 ccsw show
 ```
+
+在 `ccsw show` 的 `codex` 行确认显示 `openrouter`。`ccsw all op` 只切换该服务已配置的工具。使用 `opsw` 或 `clawsw` 前还需分别配置 OpenCode 或 OpenClaw。
 
 > [!NOTE]
 > `.env.local` 仍然是明文文件。它应该只留在本地，并保持未追踪、已被 git 忽略。新版本默认拒绝新的明文 secret 持久化，除非显式传 `--allow-literal-secrets`。
@@ -158,7 +157,7 @@ cxsw op                         # Codex CLI
 gcsw op                         # Gemini CLI
 opsw op                         # OpenCode
 clawsw op                       # OpenClaw
-ccsw all op                     # 一次切全部
+ccsw all op                     # 切换所有已配置的工具
 
 # Provider 和 alias
 ccsw list
@@ -168,7 +167,7 @@ ccsw remove <provider>
 ccsw alias <alias> <provider>
 
 # Profile 队列
-ccsw profile add work --codex op,vx --opencode op
+ccsw profile add work --codex op --claude op
 ccsw profile show work
 ccsw profile use work
 
@@ -248,7 +247,7 @@ ccsw profile add work \
 ccsw profile use work
 ```
 
-`doctor` 用来检查配置、路径和 probe 状态：
+`ccsw doctor all --json` 每行输出一个工具的 JSON 对象（NDJSON）。加 `--cached` 只查看上次探测结果。
 
 ```bash
 ccsw doctor all
@@ -273,7 +272,7 @@ ccsw run codex work -- codex exec "hello"
 
 ```bash
 ccsw import current claude rescued-claude
-ccsw import current codex pro
+ccsw import current codex rescued-codex
 ccsw rollback codex
 ccsw repair all
 ```
@@ -387,7 +386,7 @@ python3 -m unittest discover -s tests -q
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 <div align="right">
 

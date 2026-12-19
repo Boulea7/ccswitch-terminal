@@ -11,7 +11,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Zero Dependency](https://img.shields.io/badge/zero--dependency-stdlib_only-success.svg)](#início-rápido)
 
-[简体中文](README.md) | [English](README_EN.md) | [日本語](README_JA.md) | [Español](README_ES.md) | Português | [Русский](README_RU.md)
+[简体中文](README.md) · [繁體中文](README_ZH_TW.md) · [English](README_EN.md) · [日本語](README_JA.md) · [Русский](README_RU.md) · [Español](README_ES.md) · Português
 
 [CI](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/ci.yml) | [CodeQL](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/codeql.yml) | [Issues](https://github.com/Boulea7/ccswitch-terminal/issues/new/choose) | [Changelog](CHANGELOG.md) | [Releasing](RELEASING.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Support](SUPPORT.md)
 
@@ -58,7 +58,7 @@ https://github.com/Boulea7/ccswitch-terminal
 Passos:
 1. Faça clone em ~/ccsw
 2. Execute bash ~/ccsw/bootstrap.sh
-3. Recarregue meu shell com source ~/.zshrc
+3. Recarregue meu shell com source ~/.zshrc (Bash: source ~/.bashrc)
 4. Verifique com python3 ~/ccsw/ccsw.py -h
 
 Depois adicione um provider usando segredos por variáveis de ambiente:
@@ -70,7 +70,7 @@ Depois adicione um provider usando segredos por variáveis de ambiente:
 - env var do Codex token: OR_CODEX_TOKEN
 - env var da Gemini key: OR_GEMINI_KEY
 
-Escreva os valores reais em ~/ccsw/.env.local.
+Vou inserir as chaves em ~/ccsw/.env.local. Não leia nem exiba o conteúdo do arquivo.
 Guarde no ccswitch apenas referências $ENV_VAR.
 
 Depois:
@@ -109,7 +109,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 - Depois de `bootstrap.sh`, `ccsw <provider>` equivale a `ccsw claude <provider>`.
 - `cxsw`, `gcsw`, `opsw` e `clawsw` são wrappers de conveniência com `eval` integrado.
-- Comandos como `gcsw op` afetam apenas a sessão atual do shell.
+- `gcsw op` atualiza as configurações do Gemini e o arquivo `active.env`. Apenas as variáveis exportadas ficam restritas ao shell atual e aos processos filhos.
 - Em `fish`, PowerShell ou nushell, prefira `python3 ccsw.py ...` e traduza os exports para a sintaxe desse shell.
 
 </details>
@@ -118,7 +118,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 1. Coloque os segredos reais em `~/ccsw/.env.local`.
 
-```bash
+```dotenv
 OR_CLAUDE_TOKEN=<your-claude-token>
 OR_CODEX_TOKEN=<your-codex-token>
 OR_GEMINI_KEY=<your-gemini-key>
@@ -135,16 +135,15 @@ ccsw add openrouter \
   --gemini-key '$OR_GEMINI_KEY'
 ```
 
-3. Crie um alias e troque.
+3. Crie um alias e troque o provedor do Codex.
 
 ```bash
 ccsw alias op openrouter
-ccsw op
 cxsw op
-gcsw op
-ccsw all op
 ccsw show
 ```
+
+Confira se `openrouter` aparece na linha de `codex` na saída de `ccsw show`. `ccsw all op` só altera as ferramentas configuradas para esse provedor. Antes de usar `opsw` ou `clawsw`, configure também o OpenCode ou o OpenClaw.
 
 > [!NOTE]
 > `.env.local` continua sendo texto puro. Mantenha-o local, sem versionamento e ignorado pelo git. Novos segredos literais são rejeitados por padrão, a menos que você passe explicitamente `--allow-literal-secrets`.
@@ -168,7 +167,7 @@ ccsw remove <provider>
 ccsw alias <alias> <provider>
 
 # Filas de profile
-ccsw profile add work --codex op,vx --opencode op
+ccsw profile add work --codex op --claude op
 ccsw profile show work
 ccsw profile use work
 
@@ -248,7 +247,7 @@ ccsw profile add work \
 ccsw profile use work
 ```
 
-`doctor` verifica configuração, caminhos e estado de probes:
+`ccsw doctor all --json` gera um objeto JSON por ferramenta, um por linha (NDJSON). Use `--cached` para consultar apenas os últimos resultados salvos.
 
 ```bash
 ccsw doctor all
@@ -273,7 +272,7 @@ ccsw run codex work -- codex exec "hello"
 
 ```bash
 ccsw import current claude rescued-claude
-ccsw import current codex pro
+ccsw import current codex rescued-codex
 ccsw rollback codex
 ccsw repair all
 ```
@@ -387,4 +386,4 @@ Você só precisa de Python 3.9+. O projeto não depende de pacotes de terceiros
 
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -11,7 +11,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Zero Dependency](https://img.shields.io/badge/zero--dependency-stdlib_only-success.svg)](#inicio-rápido)
 
-[简体中文](README.md) | [English](README_EN.md) | [日本語](README_JA.md) | Español | [Português](README_PT.md) | [Русский](README_RU.md)
+[简体中文](README.md) · [繁體中文](README_ZH_TW.md) · [English](README_EN.md) · [日本語](README_JA.md) · [Русский](README_RU.md) · Español · [Português](README_PT.md)
 
 [CI](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/ci.yml) | [CodeQL](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/codeql.yml) | [Issues](https://github.com/Boulea7/ccswitch-terminal/issues/new/choose) | [Changelog](CHANGELOG.md) | [Releasing](RELEASING.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Support](SUPPORT.md)
 
@@ -58,7 +58,7 @@ https://github.com/Boulea7/ccswitch-terminal
 Pasos:
 1. Clónalo en ~/ccsw
 2. Ejecuta bash ~/ccsw/bootstrap.sh
-3. Recarga mi shell con source ~/.zshrc
+3. Recarga mi shell con source ~/.zshrc (Bash: source ~/.bashrc)
 4. Verifica con python3 ~/ccsw/ccsw.py -h
 
 Luego agrega un provider usando secretos por variables de entorno:
@@ -70,7 +70,7 @@ Luego agrega un provider usando secretos por variables de entorno:
 - variable de entorno para Codex token: OR_CODEX_TOKEN
 - variable de entorno para Gemini key: OR_GEMINI_KEY
 
-Escribe los valores reales en ~/ccsw/.env.local.
+Yo guardaré las claves en ~/ccsw/.env.local. No leas ni muestres el contenido del archivo.
 Guarda en ccswitch solo referencias $ENV_VAR.
 
 Después:
@@ -109,7 +109,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 - Después de `bootstrap.sh`, `ccsw <provider>` equivale a `ccsw claude <provider>`.
 - `cxsw`, `gcsw`, `opsw` y `clawsw` son wrappers de conveniencia con `eval` integrado.
-- Comandos como `gcsw op` afectan solo a la sesión actual de shell.
+- `gcsw op` actualiza la configuración de Gemini y `active.env`. Solo las variables exportadas se limitan al shell actual y sus procesos hijos.
 - En `fish`, PowerShell o nushell, usa `python3 ccsw.py ...` y traduce los exports a la sintaxis de ese shell.
 
 </details>
@@ -118,7 +118,7 @@ bash ~/ccsw/bootstrap.sh --dry-run
 
 1. Guarda los secretos reales en `~/ccsw/.env.local`.
 
-```bash
+```dotenv
 OR_CLAUDE_TOKEN=<your-claude-token>
 OR_CODEX_TOKEN=<your-codex-token>
 OR_GEMINI_KEY=<your-gemini-key>
@@ -135,16 +135,15 @@ ccsw add openrouter \
   --gemini-key '$OR_GEMINI_KEY'
 ```
 
-3. Crea un alias y cambia de provider.
+3. Crea un alias y cambia de proveedor en Codex.
 
 ```bash
 ccsw alias op openrouter
-ccsw op
 cxsw op
-gcsw op
-ccsw all op
 ccsw show
 ```
+
+Comprueba que `openrouter` aparezca en la línea de `codex` al ejecutar `ccsw show`. `ccsw all op` solo cambia las herramientas configuradas para este proveedor. Antes de usar `opsw` o `clawsw`, configura también OpenCode u OpenClaw.
 
 > [!NOTE]
 > `.env.local` sigue siendo texto plano. Mantenlo local, sin seguimiento y fuera de git. Los nuevos secretos literales se rechazan por defecto salvo que pases explícitamente `--allow-literal-secrets`.
@@ -168,7 +167,7 @@ ccsw remove <provider>
 ccsw alias <alias> <provider>
 
 # Colas de profile
-ccsw profile add work --codex op,vx --opencode op
+ccsw profile add work --codex op --claude op
 ccsw profile show work
 ccsw profile use work
 
@@ -248,7 +247,7 @@ ccsw profile add work \
 ccsw profile use work
 ```
 
-`doctor` revisa configuración, rutas y estado de probes:
+`ccsw doctor all --json` imprime un objeto JSON por herramienta, uno por línea (NDJSON). Añade `--cached` para consultar solo los últimos resultados guardados.
 
 ```bash
 ccsw doctor all
@@ -273,7 +272,7 @@ ccsw run codex work -- codex exec "hello"
 
 ```bash
 ccsw import current claude rescued-claude
-ccsw import current codex pro
+ccsw import current codex rescued-codex
 ccsw rollback codex
 ccsw repair all
 ```
@@ -387,4 +386,4 @@ Solo necesitas Python 3.9+. El proyecto no depende de paquetes de terceros, así
 
 ## License
 
-MIT
+[MIT](LICENSE)

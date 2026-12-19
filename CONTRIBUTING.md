@@ -9,6 +9,18 @@
 - Open an issue or discussion before large behavior changes.
 - Keep the CLI surface compatible unless the change is explicitly intended.
 
+## Where to make changes
+
+The CLI runs directly from [ccsw.py](ccsw.py) with Python 3.9+ and the standard library. There is no build step. For shell behavior, check [bootstrap.sh](bootstrap.sh) as well. For example, the shell expands `ccsw op` to `claude op`, while Python expects the tool name.
+
+| Change | Tests to inspect |
+| --- | --- |
+| Shell functions and startup files | [Bootstrap](tests/test_bootstrap.py) |
+| Argument parsing, switching and recovery | [CLI smoke tests](tests/test_cli_smoke.py) and [product behavior](tests/test_cli_productization.py) |
+| Codex provider settings and transport | [Configuration](tests/test_codex_config.py) and [WebSockets](tests/test_codex_websockets.py) |
+
+Use the isolated fixtures in [tests/support.py](tests/support.py) when testing changes that write configuration. Keep real CLI state and credentials out of test output.
+
 ## Development Workflow
 
 1. Create a feature branch.
@@ -38,6 +50,8 @@ If your change only touches docs, community-health files, or workflow metadata, 
 For docs-only changes to the public repo, run the lightweight docs consistency workflow locally where practical, or mirror its checks before opening the PR: public docs should link the release docs, keep localized quickstarts aligned, and avoid stale wording.
 When the README surface changes, keep the visible top structure aligned across all public README variants: banner, language switcher, feature overview, AI-assisted install prompt, manual install, first-provider setup, core commands, and links to support / security / release docs.
 The AI-assisted install prompt is a primary user path, not extra background. Keep it visible, and fold only longer compatibility notes or lower-frequency reference material.
+
+Check every `README*.md`, including [Traditional Chinese](README_ZH_TW.md), when changing examples or navigation. Compare the language links, verify filenames on a case-sensitive filesystem, and run `git diff --check`. Check shortcuts against the shell functions and flags against the Python parser.
 
 ## Coding Guidelines
 
