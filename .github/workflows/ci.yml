@@ -33,6 +33,7 @@ jobs:
             README_PT.md
             README_RU.md
             README_JA.md
+            README_ZH_TW.md
             CHANGELOG.md
             RELEASING.md
             CONTRIBUTING.md
@@ -58,7 +59,7 @@ jobs:
           grep -q 'CHANGELOG.md' README_EN.md
           grep -q 'RELEASING.md' README_EN.md
 
-          for f in README_ES.md README_PT.md README_RU.md README_JA.md; do
+          for f in README_ES.md README_PT.md README_RU.md README_JA.md README_ZH_TW.md; do
             grep -q 'README_EN.md' "$f"
             grep -q 'CHANGELOG.md' "$f"
             grep -q 'RELEASING.md' "$f"
@@ -100,7 +101,8 @@ jobs:
 
   test:
     name: ${{ matrix.os }} / py${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
+    # Keep required check names stable while using Ubuntu 24.04 for Python 3.9.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.9' && 'ubuntu-24.04' || matrix.os }}
     needs: lint
     strategy:
       fail-fast: false
