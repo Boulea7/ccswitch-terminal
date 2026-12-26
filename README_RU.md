@@ -11,7 +11,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Zero Dependency](https://img.shields.io/badge/zero--dependency-stdlib_only-success.svg)](#быстрый-старт)
 
-[简体中文](README.md) | [English](README_EN.md) | [日本語](README_JA.md) | [Español](README_ES.md) | [Português](README_PT.md) | Русский
+[简体中文](README.md) · [繁體中文](README_ZH_TW.md) · [English](README_EN.md) · [日本語](README_JA.md) · Русский · [Español](README_ES.md) · [Português](README_PT.md)
 
 [CI](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/ci.yml) | [CodeQL](https://github.com/Boulea7/ccswitch-terminal/actions/workflows/codeql.yml) | [Issues](https://github.com/Boulea7/ccswitch-terminal/issues/new/choose) | [Changelog](CHANGELOG.md) | [Releasing](RELEASING.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Support](SUPPORT.md)
 
@@ -21,35 +21,35 @@
 
 ## Обзор
 
-`ccswitch` — локальная CLI на Python standard library для тех, кто использует несколько AI-инструментов в терминале и не хочет вручную редактировать конфиги при каждой смене provider.
+`ccswitch` — утилита для переключения провайдеров в нескольких терминальных приложениях. Она работает локально и использует только стандартную библиотеку Python.
 
-Она делает три вещи:
+Что делает утилита
 
 - Переключает Claude Code, Codex CLI, Gemini CLI, OpenCode и OpenClaw из одного места.
-- Хранит providers, aliases, profiles, историю и метаданные восстановления в одном локальном состоянии.
-- Останавливается, если secrets, config, runtime leases или snapshots недостаточно безопасны для продолжения.
+- Хранит настройки провайдеров, псевдонимы, профили и историю переключений на этом компьютере.
+- Прерывает операцию, если ключ недоступен, настройки конфликтуют или после предыдущего запуска осталась блокировка.
 
-В этом README главный пример — `openrouter -> op`. Vertex AI, AWS-hosted gateways и собственные OpenAI / Anthropic-compatible сервисы используют тот же шаблон.
+В примерах `op` — псевдоним провайдера `openrouter`. Аналогично можно настроить Vertex AI, шлюз на AWS или свой сервис с API, совместимым с OpenAI или Anthropic.
 
-## Основные Возможности
+## Основные возможности
 
 | Возможность | Что даёт |
 |-------------|----------|
-| Переключение нескольких инструментов | Один provider store для Claude Code, Codex CLI, Gemini CLI, OpenCode и OpenClaw |
-| Короткие aliases | Создайте `openrouter -> op`, затем используйте `ccsw op` и `cxsw op` |
-| Profile queues | Задайте порядок providers для каждого инструмента, например Codex пробует `op` перед `vx` |
-| Официальный Codex login | Сохраняйте Codex logins через ChatGPT как локальные snapshots, например `pro` и `pro1` |
-| Запуск одной команды | `ccsw run ...` влияет только на эту команду и не переписывает сохранённый active provider |
+| Переключение инструментов | Единый список провайдеров для Claude Code, Codex CLI, Gemini CLI, OpenCode и OpenClaw |
+| Псевдонимы | Задайте `op` для `openrouter`, затем используйте `ccsw op` и `cxsw op` |
+| Очереди в профилях | Укажите порядок провайдеров для каждого инструмента. Например, Codex сначала попробует `op`, затем `vx` |
+| Вход через ChatGPT | Сохраните данные входа в Codex локально под именами `pro` и `pro1` |
+| Разовый запуск | `ccsw run ...` запускает одну команду без смены сохранённого провайдера |
 | Инструменты восстановления | `doctor`, `history`, `rollback` и `repair` помогают проверить и восстановить локальное состояние |
 
-## Быстрый Старт
+## Быстрый старт
 
 > [!IMPORTANT]
 > `ccswitch` управляет уже установленными CLI. Он не устанавливает Claude Code, Codex CLI, Gemini CLI, OpenCode или OpenClaw за вас.
 
 ### Установка через Claude Code или Codex
 
-Это рекомендуемый путь установки. Скопируйте prompt ниже в Claude Code или Codex. Он установит `ccswitch`, добавит первый provider, создаст alias и проверит результат.
+Скопируйте запрос в Claude Code или Codex. Подставьте адреса своего провайдера и подготовьте ключи на компьютере.
 
 ```text
 Пожалуйста, установите ccswitch из репозитория:
@@ -58,19 +58,19 @@ https://github.com/Boulea7/ccswitch-terminal
 Шаги:
 1. Клонируйте в ~/ccsw
 2. Выполните bash ~/ccsw/bootstrap.sh
-3. Перезагрузите shell через source ~/.zshrc
+3. Обновите настройки оболочки через source ~/.zshrc (Bash: source ~/.bashrc)
 4. Проверьте командой python3 ~/ccsw/ccsw.py -h
 
-Затем добавьте один provider, используя секреты через переменные окружения:
-- имя provider: openrouter
-- после настройки создайте alias: `op -> openrouter`
-- Claude URL: <замените на Anthropic-compatible URL из документации provider>
-- env var для Claude token: OR_CLAUDE_TOKEN
-- Codex URL: <замените на OpenAI-compatible URL из документации provider>
-- env var для Codex token: OR_CODEX_TOKEN
-- env var для Gemini key: OR_GEMINI_KEY
+Добавьте провайдера, используя ссылки на переменные окружения.
+- имя провайдера: openrouter
+- псевдоним: op
+- Claude URL: <адрес API, совместимого с Anthropic>
+- переменная для токена Claude: OR_CLAUDE_TOKEN
+- Codex URL: <адрес API, совместимого с OpenAI>
+- переменная для токена Codex: OR_CODEX_TOKEN
+- переменная для ключа Gemini: OR_GEMINI_KEY
 
-Запишите реальные значения в ~/ccsw/.env.local.
+Я сам внесу ключи в ~/ccsw/.env.local. Не читайте и не выводите содержимое файла.
 В ccswitch храните только ссылки вида $ENV_VAR.
 
 После этого:
@@ -81,7 +81,7 @@ https://github.com/Boulea7/ccswitch-terminal
 5. кратко объясните по-русски, что изменилось
 ```
 
-Обычные имена provider можно держать простыми:
+Примеры имён и псевдонимов
 
 | Provider | Alias |
 |----------|-------|
@@ -89,7 +89,7 @@ https://github.com/Boulea7/ccswitch-terminal
 | `vertex` | `vx` |
 | `aws` | `aws` |
 
-### Ручная Установка
+### Ручная установка
 
 ```bash
 git clone https://github.com/Boulea7/ccswitch-terminal ~/ccsw
@@ -98,33 +98,33 @@ source ~/.zshrc   # или source ~/.bashrc
 python3 ~/ccsw/ccsw.py -h
 ```
 
-Предпросмотр изменений shell:
+Предпросмотр изменений в оболочке:
 
 ```bash
 bash ~/ccsw/bootstrap.sh --dry-run
 ```
 
 <details>
-<summary><b>Примечания по shell</b></summary>
+<summary><b>Функции оболочки</b></summary>
 
 - После `bootstrap.sh` команда `ccsw <provider>` эквивалентна `ccsw claude <provider>`.
-- `cxsw`, `gcsw`, `opsw` и `clawsw` — convenience wrappers со встроенным `eval`.
-- Команды вроде `gcsw op` влияют только на текущую shell-сессию.
-- В `fish`, PowerShell или nushell лучше использовать `python3 ccsw.py ...` и перевести exports в синтаксис этого shell.
+- Функции `cxsw`, `gcsw`, `opsw` и `clawsw` применяют настройки через `eval`.
+- `gcsw op` обновляет настройки Gemini и файл `active.env`. Только экспортированные переменные действуют в пределах текущей оболочки и её дочерних процессов.
+- В `fish`, PowerShell и Nushell вызывайте `python3 ccsw.py ...` и адаптируйте команды экспорта POSIX к синтаксису вашей оболочки.
 
 </details>
 
-## Настройка Первого Provider
+## Настройка первого провайдера
 
-1. Сохраните реальные secrets в `~/ccsw/.env.local`.
+1. Сохраните ключи в `~/ccsw/.env.local`.
 
-```bash
+```dotenv
 OR_CLAUDE_TOKEN=<your-claude-token>
 OR_CODEX_TOKEN=<your-codex-token>
 OR_GEMINI_KEY=<your-gemini-key>
 ```
 
-2. Добавьте provider. `ccswitch` хранит только ссылки вида `$ENV_VAR`.
+2. Добавьте провайдера. Одинарные кавычки сохраняют ссылку `$ENV_VAR` без подстановки значения.
 
 ```bash
 ccsw add openrouter \
@@ -135,21 +135,20 @@ ccsw add openrouter \
   --gemini-key '$OR_GEMINI_KEY'
 ```
 
-3. Создайте alias и переключитесь.
+3. Создайте псевдоним и переключите Codex.
 
 ```bash
 ccsw alias op openrouter
-ccsw op
 cxsw op
-gcsw op
-ccsw all op
 ccsw show
 ```
 
-> [!NOTE]
-> `.env.local` остаётся plain text. Держите его локально, без отслеживания в git и в ignore. Новые literal secrets по умолчанию отклоняются, если явно не передать `--allow-literal-secrets`.
+В выводе `ccsw show` найдите `openrouter` в строке `codex`. Команда `ccsw all op` переключает только настроенные для этого провайдера инструменты. Для `opsw` и `clawsw` отдельно настройте OpenCode и OpenClaw.
 
-## Основные Команды
+> [!NOTE]
+> Ключи в `.env.local` хранятся открытым текстом. Держите файл на этом компьютере и не добавляйте его в Git. По умолчанию утилита отклоняет ключи, переданные напрямую без `--allow-literal-secrets`.
+
+## Основные команды
 
 ```bash
 # Переключение
@@ -160,15 +159,15 @@ opsw op                         # OpenCode
 clawsw op                       # OpenClaw
 ccsw all op                     # все настроенные инструменты
 
-# Providers и aliases
+# Провайдеры и псевдонимы
 ccsw list
 ccsw show
 ccsw add <provider>
 ccsw remove <provider>
 ccsw alias <alias> <provider>
 
-# Profile queues
-ccsw profile add work --codex op,vx --opencode op
+# Очереди в профиле
+ccsw profile add work --codex op --claude op
 ccsw profile show work
 ccsw profile use work
 
@@ -180,20 +179,20 @@ ccsw rollback codex
 ccsw repair codex
 ccsw import current codex rescued-codex
 
-# Использовать кандидатов profile только для этой команды
+# Использовать кандидатов из профиля только для этой команды
 ccsw run codex work -- codex exec "hello"
 ```
 
-## Официальный Codex Login и Несколько Аккаунтов
+## Вход в Codex через ChatGPT и смена аккаунтов
 
-Если нужен Codex-only provider, который возвращает официальный ChatGPT login, добавьте отдельный provider:
+Чтобы вернуться к входу через ChatGPT, добавьте отдельного провайдера для Codex.
 
 ```bash
 ccsw add pro --codex-auth-mode chatgpt
 cxsw pro
 ```
 
-Политику Codex WebSocket можно задать для provider через `--codex-websockets true|false`. Если параметр не указан, сторонние provider используют `false`, а ChatGPT auth — `true` при включённой синхронизации будущих сессий.
+Параметр `--codex-websockets true|false` задаёт режим WebSocket для провайдера. По умолчанию для сторонних провайдеров действует `false`, а при входе через ChatGPT с включённой синхронизацией будущих сеансов — `true`.
 
 Чтобы держать несколько официальных аккаунтов на одной машине, сохраните текущий аккаунт как `pro`, затем войдите и сохраните второй аккаунт как `pro1`:
 
@@ -206,38 +205,38 @@ cxsw pro
 cxsw pro1
 ```
 
-`capture` сохраняет текущий официальный login. `login` временно скрывает локальный `auth.json`, запускает официальный поток `codex login`, а затем сохраняет новый аккаунт. Он не запускает `codex logout` первым, чтобы refresh token старого аккаунта не становился недействительным сразу после сохранения snapshot. Используйте `accounts` и `status`, чтобы проверить локальные snapshots, текущий аккаунт и route Codex.
+`capture` сохраняет текущие данные входа. Команда `login` временно убирает локальный файл `auth.json`, запускает `codex login` и сохраняет данные нового аккаунта. Она пропускает `codex logout`, чтобы сохранить действие токена обновления предыдущего аккаунта. Команды `accounts` и `status` позволяют сверить сохранённые аккаунты, текущий аккаунт и маршрут Codex.
 
 ```bash
-# По умолчанию выключено; влияет только на будущие официальные Codex sessions
+# По умолчанию выключено. Действует только для новых сеансов Codex через ChatGPT
 cxsw sync on
 cxsw pro
 cxsw sync status
 cxsw sync off
 
-# Сохраняет предлагаемые команды shared session без переключения и fork
+# Сохраняет рекомендации для общего сеанса без переключения и создания копии
 cxsw share prepare work pro --from last
 cxsw share status work
 cxsw share clear work
 ```
 
 <details>
-<summary><b>Границы официального Codex login</b></summary>
+<summary><b>Ограничения входа в Codex через ChatGPT</b></summary>
 
-- `--codex-auth-mode chatgpt` возвращает Codex к встроенному provider `openai` и очищает overrides `OPENAI_BASE_URL` / `OPENAI_API_KEY`, которые конфликтовали бы с официальным login.
-- Multi-account snapshots предназначены только для последовательного переключения на этой машине. Это не рекомендация копировать `~/.codex/auth.json` между машинами.
-- `sync on` меняет только поведение следующего запуска `cxsw pro`; старые sessions не мигрируют.
-- `share prepare` только сохраняет предлагаемые команды, например `cxsw pro` и `codex fork ...`; он не входит в session автоматически.
-- `ccswitch` управляет только `auth.json` / `config.toml` Codex CLI и provider lane. Codex Apps, remote MCP servers, OAuth, proxy routing и WebSocket transport остаются зоной Codex. Если `codex_apps`, `openaiDeveloperDocs` или `deepwiki` падают при MCP startup, сначала выполните `cxsw status`, чтобы проверить локальное состояние аккаунта, затем проверьте версию Codex, proxy и MCP authorization.
+- `--codex-auth-mode chatgpt` выбирает встроенный провайдер `openai` и сбрасывает конфликтующие переменные `OPENAI_BASE_URL` и `OPENAI_API_KEY`.
+- Переключайте аккаунты по очереди на одном компьютере. Не копируйте `~/.codex/auth.json` между устройствами.
+- `sync on` действует со следующего вызова `cxsw pro` и не переносит старые сеансы.
+- `share prepare` сохраняет предлагаемые команды, например `cxsw pro` и `codex fork ...`. Сеанс нужно открыть вручную.
+- `ccswitch` управляет файлами `auth.json` и `config.toml` и выбором провайдера Codex CLI. За Codex Apps, удалённые серверы MCP, OAuth, прокси и WebSocket отвечает Codex. При ошибке запуска `codex_apps`, `openaiDeveloperDocs` или `deepwiki` проверьте аккаунт через `cxsw status`, затем версию Codex, прокси и разрешения MCP.
 
 </details>
 
-## Расширенное Использование
+## Дополнительные возможности
 
 <details>
-<summary><b>Profiles, doctor и run</b></summary>
+<summary><b>Профили, doctor и run</b></summary>
 
-Используйте profiles, когда разные инструменты должны предпочитать разные providers:
+Задайте в профиле порядок провайдеров для каждого инструмента. Сначала настройте все упомянутые провайдеры и псевдонимы.
 
 ```bash
 ccsw profile add work \
@@ -248,7 +247,7 @@ ccsw profile add work \
 ccsw profile use work
 ```
 
-`doctor` проверяет config, пути и состояние probes:
+Команда `ccsw doctor all --json` выводит по одному объекту JSON на строку для каждого инструмента (NDJSON). Параметр `--cached` показывает только последние сохранённые результаты.
 
 ```bash
 ccsw doctor all
@@ -256,7 +255,7 @@ ccsw doctor codex op --deep
 ccsw doctor codex op --json
 ```
 
-`run` влияет только на одну команду. Он может пробовать кандидатов profile, не меняя сохранённый active provider:
+`run` перебирает кандидатов из профиля для одной команды, сохраняя прежний выбор провайдера.
 
 ```bash
 ccsw run codex work -- codex exec "hello"
@@ -267,13 +266,13 @@ ccsw run codex work -- codex exec "hello"
 <details>
 <summary><b>Import, rollback и repair</b></summary>
 
-- `import current` сохраняет live config в provider store.
-- `rollback` возвращает предыдущий provider, если live state всё ещё совпадает с историей.
-- `repair` обрабатывает stale runtime leases, оставшиеся после прерванных `run`.
+- `import current` сохраняет текущую конфигурацию в списке провайдеров.
+- `rollback` возвращает предыдущего провайдера, если настройки по-прежнему совпадают с записью в истории.
+- `repair` снимает устаревшую блокировку после прерванного запуска `run`.
 
 ```bash
 ccsw import current claude rescued-claude
-ccsw import current codex pro
+ccsw import current codex rescued-codex
 ccsw rollback codex
 ccsw repair all
 ```
@@ -283,7 +282,7 @@ ccsw repair all
 <details>
 <summary><b>Переопределение директорий конфигурации</b></summary>
 
-Используйте `settings`, если управляемая CLI хранит config не в стандартном home:
+Если инструмент хранит настройки в нестандартном каталоге, укажите его через `settings`.
 
 ```bash
 ccsw settings get
@@ -291,14 +290,14 @@ ccsw settings set codex_config_dir ~/.codex-alt
 ccsw settings set openclaw_config_dir ~/.openclaw-alt
 ```
 
-Для WSL предпочтительны POSIX paths вроде `/mnt/c/...`.
+Для WSL предпочтительны пути в формате POSIX вроде `/mnt/c/...`.
 
 </details>
 
 <details>
-<summary><b>Заметка по config для Codex 0.116+</b></summary>
+<summary><b>Настройки Codex 0.116+</b></summary>
 
-Для Codex `ccswitch` пишет custom `model_provider` block вместо опоры только на старый root-level `openai_base_url`.
+Для Codex утилита задаёт `model_provider` и записывает отдельный блок настроек провайдера. Раньше для этого использовался параметр верхнего уровня `openai_base_url`.
 
 ```toml
 model_provider = "ccswitch_active"
@@ -311,9 +310,9 @@ supports_websockets = false
 wire_api = "responses"
 ```
 
-При переключении provider используется сохранённое для него значение `supports_websockets`. Явно заданное значение использует shared lane даже при отключённой синхронизации будущих сессий, чтобы настройка действительно применялась.
+При переключении применяется сохранённое значение `supports_websockets`. Если вы задали его явно, используется общая конфигурация даже при отключённой синхронизации будущих сеансов.
 
-Это важно для OpenAI-compatible relays, которые поддерживают HTTP Responses, но не поддерживают Responses WebSocket transport.
+Это важно для шлюзов с API OpenAI, которые поддерживают Responses по HTTP, но не по WebSocket.
 
 </details>
 
@@ -325,10 +324,10 @@ wire_api = "responses"
 | Claude Code | `~/.claude/settings.json` |
 | Codex CLI | `~/.codex/auth.json` и `~/.codex/config.toml` |
 | Gemini CLI | `~/.gemini/settings.json` и `~/.ccswitch/active.env` |
-| OpenCode | generated overlay в `~/.ccswitch/generated/opencode/` |
-| OpenClaw | generated overlay в `~/.ccswitch/generated/openclaw/` |
+| OpenCode | дополнительный файл настроек в `~/.ccswitch/generated/opencode/` |
+| OpenClaw | дополнительный файл настроек в `~/.ccswitch/generated/openclaw/` |
 
-Основное состояние хранится в `~/.ccswitch/ccswitch.db`, а `~/.ccswitch/providers.json` остаётся compatibility snapshot.
+Текущее состояние хранится в `~/.ccswitch/ccswitch.db`. Файл `~/.ccswitch/providers.json` сохраняется для совместимости.
 
 </details>
 
@@ -337,41 +336,41 @@ wire_api = "responses"
 <details>
 <summary><b>Почему работает <code>ccsw op</code>, но не работает <code>python3 ccsw.py op</code>?</b></summary>
 
-`ccsw op` — shell wrapper, установленный `bootstrap.sh`. Если имя инструмента не указано, он использует `claude` по умолчанию. Python CLI всё ещё ожидает явный subcommand, например `claude`, `codex` или `all`.
+Функция оболочки `ccsw`, которую устанавливает `bootstrap.sh`, по умолчанию подставляет `claude`. При прямом вызове Python укажите подкоманду, например `claude`, `codex` или `all`.
 
 </details>
 
 <details>
-<summary><b>Стоит ли создавать aliases для providers?</b></summary>
+<summary><b>Стоит ли создавать псевдонимы для провайдеров?</b></summary>
 
-Обычно да. Если вы часто переключаетесь, команды вроде `ccsw op`, `cxsw op` и `ccsw all vx` проще вводить и проще использовать в profiles.
+Обычно да. Если вы часто переключаетесь, команды вроде `ccsw op`, `cxsw op` и `ccsw all vx` проще вводить и проще использовать в профилях.
 
 </details>
 
 <details>
 <summary><b>Что означает <code>[claude] Skipped: token unresolved</code>?</b></summary>
 
-Provider указывает на env var вроде `$OR_CLAUDE_TOKEN`, но сейчас этой переменной нет. Добавьте её в `.env.local` или экспортируйте в текущем shell.
+Провайдер ссылается на недоступную переменную окружения, например `$OR_CLAUDE_TOKEN`. Задайте её в `.env.local` или экспортируйте в текущей оболочке.
 
 </details>
 
 <details>
-<summary><b>Можно ли использовать Vertex AI, AWS или свой relay вместо OpenRouter?</b></summary>
+<summary><b>Можно ли использовать Vertex AI, AWS или свой шлюз вместо OpenRouter?</b></summary>
 
-Да. `openrouter` — только главный пример в этом README. Замените URLs и credentials значениями из документации provider и создайте alias, который удобно вводить, например `vx` или `aws`.
+Да. Замените адреса и ссылки на ключи в примере `openrouter` на свои и задайте удобный псевдоним, например `vx` или `aws`.
 
 </details>
 
-## Дополнительная Документация
+## Дополнительная документация
 
-- Полные release notes: [CHANGELOG.md](CHANGELOG.md)
+- История изменений: [CHANGELOG.md](CHANGELOG.md)
 - Release workflow: [RELEASING.md](RELEASING.md)
 - Руководство по вкладу: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security policy: [SECURITY.md](SECURITY.md)
 - Support guide: [SUPPORT.md](SUPPORT.md)
 - Правила сообщества: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
-## Разработка и Проверка
+## Разработка и проверка
 
 ```bash
 bash bootstrap.sh --dry-run
@@ -379,12 +378,12 @@ python3 ccsw.py -h
 python3 -m unittest discover -s tests -q
 ```
 
-Для docs-only изменений как минимум проверьте публичные документы, примеры команд и перекрёстные ссылки.
+Если менялась только документация, проверьте примеры команд и ссылки между документами.
 
 ## Требования
 
-Нужен только Python 3.9+. У проекта нет зависимости от third-party packages, поэтому ничего дополнительно устанавливать через `pip` не нужно.
+Достаточно Python 3.9 или новее. Устанавливать дополнительные пакеты через `pip` не нужно.
 
 ## License
 
-MIT
+[MIT](LICENSE)
